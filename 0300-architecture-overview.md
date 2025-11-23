@@ -30,6 +30,8 @@ On top of this base OS, SONiC runs multiple containers:
 
 Almost all state exchange between containers occurs through Redis.
 
+![Architecture Diagram](media/sonic-architecture-diagram)
+
 ---
 
 ## 3.2 SONiC End-to-End Data Pipeline (Conceptual Model)
