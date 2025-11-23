@@ -46,7 +46,7 @@ If you would like to contribute:
 
 ---
 
-## ✨ Notes
+## ✨ Meta Notes
 
 These documents started as **personal study notes** created while learning and exploring SONiC internals.  
 They are shared publicly so that anyone else who finds them useful can benefit.

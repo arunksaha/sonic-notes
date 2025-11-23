@@ -30,7 +30,7 @@ On top of this base OS, SONiC runs multiple containers:
 
 Almost all state exchange between containers occurs through Redis.
 
-![Architecture Diagram](media/sonic-architecture-diagram)
+![Architecture Diagram](media/sonic-architecture-diagram.png)
 
 ---
 

@@ -42,11 +42,12 @@ We focus on five practical use cases that stress the full stack:
 Each use case includes Redis tables, schemas, Linux commands, netlink flows,
 orchagent logic, and SAI/ASIC details.
 
-At the end of the document, three appendices provide deeper background on:
+At the end of the document, appendices provide deeper background on:
 
 - Linux netlink (with a fully annotated C++ example)
 - Redis usage patterns inside SONiC
-- libswsscommon APIs used by SONiC daemons
+- libswsscommon APIs used by SONiC daemons with C++ examples
+- SAI primer with C snippets
 
 This is intended to be a mix of introduction, architecture
 overview, and tutorial-style narrative for SONiC understanding.
