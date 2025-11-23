@@ -1,4 +1,4 @@
-# 11. Use Case D — Counters Flow: Bottom → Up (Full Deep‑Dive)
+# 11. Use Case D — Counters Flow: Bottom → Up
 
 This section provides the *complete* expanded version of Section 11 exactly as
 developed earlier: from ASIC hardware counters → SAI API → syncd flex counters
