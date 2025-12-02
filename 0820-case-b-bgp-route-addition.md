@@ -1,10 +1,9 @@
-# 9. Use Case B — BGP Route Addition (Full Flow)
+# 9. Use Case B — BGP Route Addition
 
 This section describes how a BGP-learned route travels through SONiC—from the
 moment it is received from a BGP peer, to its installation in hardware via
 SAI/ASIC programming.
 
----
 
 ## 9.1 FRR Learns a BGP Route
 
@@ -17,7 +16,6 @@ Example route learned from a peer:
 `bgpd` receives the update and installs it into the FRR RIB (Routing
 Information Base).
 
----
 
 ## 9.2 zebra Selects Best Path and Exports It
 
@@ -37,7 +35,6 @@ The exported message contains:
 - outgoing interface(s)
 - route type (BGP, static, etc.)
 
----
 
 ## 9.3 fpmsyncd Reads the FPM Stream
 
@@ -64,7 +61,6 @@ ROUTE_TABLE:10.1.1.0/24
 }
 ```
 
----
 
 ## 9.4 orchagent Consumes APPL_DB and Programs ASIC State
 
@@ -113,7 +109,6 @@ ASIC_STATE:SAI_OBJECT_TYPE_ROUTE_ENTRY:{"dest":"10.1.1.0/24", ...}
 }
 ```
 
----
 
 ## 9.5 syncd Applies SAI Operations
 
@@ -127,7 +122,6 @@ syncd:
 Once programmed, hardware is capable of forwarding traffic for the prefix
 10.1.1.0/24.
 
----
 
 ## 9.6 Summary Flow
 
@@ -141,7 +135,6 @@ bgpd
             → ASIC installs route
 ```
 
----
 
 This end‑to‑end path ensures that BGP routes propagate quickly and consistently
 from control plane to the ASIC.

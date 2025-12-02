@@ -4,7 +4,6 @@ This section provides a unified view of how configuration, operational state,
 and hardware state propagate through SONiC. It ties together processes,
 databases, and Linux interactions into a coherent layered model.
 
----
 
 ## 7.1 Data Flow Layers (Conceptual Overview)
 
@@ -25,16 +24,16 @@ SONiC can be viewed as a layered pipeline:
                                 |
                                 v
 +------------------------------------------------------+
-|                  Linux Kernel State                   |
+|                  Linux Kernel State                  |
 |   Link state / IPs / VLANs / FDB / Neighbors         |
 +-------------------------------+----------------------+
                                 |
-                      (syncd-side daemons)
+                      (syncd-side helper daemons)
                                 |
                                 v
 +------------------------------------------------------+
-|       STATE_DB (Operational Truth from Linux)        |
 |       APPL_DB (Intent derived from operations)       |
+|       STATE_DB (Operational Truth from Linux)        |
 +-------------------------------+----------------------+
                                 |
                            orchagent
@@ -77,7 +76,7 @@ Daemons such as:
 - portmgrd
 - intfmgrd
 
-convert CONFIG_DB rows into Linux objects using:
+convert CONFIG_DB rows into Linux objects using equivalent of:
 - `ip link`
 - `bridge vlan`
 - `ip address`
@@ -93,7 +92,7 @@ Linux updates:
 Events are emitted via netlink.
 
 ### **Step 5 — \*syncd Daemons Reflect Events**
-The following are *syncd daemons in swss container,
+The following are *syncd helper daemons in the swss container,
 different from the syncd container or the syncd daemon inside it.
 - portsyncd → STATE_DB.PORT_TABLE
 - intfsyncd → STATE_DB.INTERFACE_TABLE
@@ -118,7 +117,7 @@ orchagent builds SAI object requests:
 
 It writes these to **ASIC_DB**.
 
-### **Step 7 — syncd container daemon Programs the ASIC**
+### **Step 7 — syncd container daemon programs the ASIC**
 syncd daemon:
 - Reads ASIC_DB
 - Converts entries into SAI API calls

@@ -26,6 +26,8 @@ The reader should be comfortable with:
 
 No kernel-level programming experience is required.
 
+Appendix A provides a Linux netlink primer.
+
 ## 2.3 Redis Familiarity
 
 The reader is **not required** to know Redis. The following assumptions are made:
@@ -53,7 +55,7 @@ No prior SONiC experience is required. The document explains:
 The reader does **not** need:
 
 - Routing protocol implementation knowledge
-- Deep FRR internals
+- FRR internals
 - ASIC vendor SDK knowledge
 - SAI expertise
 - Prior work with netlink sockets

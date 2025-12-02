@@ -7,8 +7,6 @@ messaging fabric.
 This section presents the high-level components, the end-to-end flow of
 configuration and state, and where each container fits into the system.
 
----
-
 ## 3.1 High-Level Component Layout
 
 SONiC runs on a Linux host that provides:
@@ -32,7 +30,6 @@ Almost all state exchange between containers occurs through Redis.
 
 ![Architecture Diagram](media/sonic-architecture-diagram.png)
 
----
 
 ## 3.2 SONiC End-to-End Data Pipeline (Conceptual Model)
 
@@ -153,23 +150,22 @@ VLAN_MEMBER|Vlan10|Ethernet0
 ROUTE_TABLE:10.1.1.0/24
 ```
 
----
+## 3.5 Communication Model
 
-## 3.5 Processes-to-Redis Communication Pattern
+Communication occurs via:
 
-Daemons use **libswsscommon**:
+- Redis serves as a message bus or a publisher-subscriber broker;
+  a large part of the inter-process communication goes through Redis.
+- Linux netlink is used to write and read (or be notified) from Linux
+- SAI notifications (hardware events)
+
+For Redis communication, the daemons use **libswsscommon** which offers:
 
 - DBConnector  
 - Table  
 - ProducerStateTable  
 - ConsumerStateTable  
 - Select  
-
-Communication occurs via:
-
-- Redis (state exchange)
-- Linux netlink (kernel events)
-- SAI notifications (hardware events)
 
 No daemons communicate using IP sockets inside the device.
 

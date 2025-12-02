@@ -5,10 +5,9 @@ containers read and write to different Redis databases, each serving a specific
 role within the system.
 
 This section documents the key Redis databases, table naming conventions,
-schemas, and examples—focused only on the tables relevant to the use cases
-covered later in the document.
+schemas, and examples (focused only on the tables relevant to the use cases
+covered later in the document).
 
----
 
 ## 4.1 Overview of SONiC Redis Databases
 
@@ -29,7 +28,6 @@ cases (VLAN config, BGP routes, MAC learning, counters, port state changes).
 > Note: SONiC contains many more tables across these DBs, but this section only
 > lists the tables relevant to our use cases to keep the document focused.
 
----
 
 ## 4.2 SONiC Key Format
 
@@ -61,7 +59,6 @@ This approach emulates relational-style rows within Redis.
 SONiC also prefixes some tables using `:` instead of `|`, especially in APPL_DB
 and COUNTERS_DB. Both patterns exist and are part of SONiC’s conventions.
 
----
 
 ## 4.3 Redis CLI Usage
 
@@ -89,21 +86,19 @@ Sample output:
 Explanation:
 
 - The command reads a single hash entry.
-- Keys appear as alternating list entries (key, value).
+- The output appears as alternating list entries (key, value).
 - Human-readable formatting can be done with scripts or tooling.
 
 Please refer to the Appendix for additional details on Redis.
 
----
 
 ## 4.4 CONFIG_DB Tables (DB 4)
 
 These tables hold the **user configuration**, which *mgrd daemons read* and
 apply to Linux kernel state.
 
-Only relevant tables for our use cases appear below.
+A few relevant tables from this DB are described below.
 
----
 
 ### 4.4.1 PORT Table
 
@@ -144,8 +139,6 @@ Output:
 8) "9100"
 ```
 
----
-
 ### 4.4.2 VLAN Table
 
 **Motivation:**  Declare existence of VLANs.
@@ -179,8 +172,6 @@ Output:
 4) "up"
 ```
 
----
-
 ### 4.4.3 VLAN_MEMBER Table
 
 **Motivation:**  Defines membership of an interface within a VLAN.
@@ -211,14 +202,11 @@ Output:
 2) "untagged"
 ```
 
----
-
 ## 4.5 APPL_DB Tables (DB 0)
 
 APPL_DB represents **desired ASIC state**, produced mostly by *syncd daemons*
 (fdbsyncd, neighsyncd, fpmsyncd) and consumed by orchagent.
 
----
 
 ### 4.5.1 ROUTE_TABLE
 
@@ -253,7 +241,6 @@ Output:
 4) "Ethernet16"
 ```
 
----
 
 ### 4.5.2 FDB_TABLE
 
@@ -288,8 +275,6 @@ Output:
 4) "dynamic"
 ```
 
----
-
 ### 4.5.3 NEIGH_TABLE
 
 **Motivation:**  Tracks neighbors (ARP/ND).
@@ -320,13 +305,11 @@ Output:
 2) "00:11:22:33:44:55"
 ```
 
----
 
 ## 4.6 STATE_DB Tables (DB 6)
 
 These tables reflect **Linux operational state**, not configuration intent.
 
----
 
 ### 4.6.1 PORT_TABLE (State)
 
@@ -360,7 +343,6 @@ Output:
 2) "down"
 ```
 
----
 
 ### 4.6.2 VLAN_MEMBER_TABLE (State)
 
@@ -385,7 +367,6 @@ Example:
 redis-cli -n 6 HGETALL "VLAN_MEMBER_TABLE|Vlan10|Ethernet0"
 ```
 
----
 
 ## 4.7 ASIC_DB Tables (DB 1)
 
@@ -414,47 +395,62 @@ Example snippet:
 redis-cli -n 1 KEYS "ASIC_STATE:SAI_OBJECT_TYPE_VLAN*"
 ```
 
----
 
 ## 4.8 COUNTERS_DB Tables (DB 2)
 
 COUNTERS_DB holds **hardware counters** for ports, queues, VLANs, etc.
 
----
-
 ### 4.8.1 COUNTERS_PORT_NAME_MAP
 
-Maps port name → SAI OID.
+This table maps from port name to SAI OID.
 
-Example:
-
+Example 1:
 ```
 redis-cli -n 2 HGETALL "COUNTERS_PORT_NAME_MAP"
 ```
-
----
-
-### 4.8.2 COUNTERS:port:<oid>
-
-Key example:
-
+Output
 ```
-COUNTERS:port:oid:0x1000000000001
-```
-
-Values include:
-
-- `SAI_PORT_STAT_IF_IN_OCTETS`
-- `SAI_PORT_STAT_IF_OUT_OCTETS`
-- etc.
-
-Example:
-
-```
-redis-cli -n 2 HGETALL "COUNTERS:port:oid:0x1000000000001"
+1) "Ethernet0"
+2) "0x100000000001"
+3) "Ethernet4"
+4) "0x100000000002"
+5) "Ethernet8"
+6) "0x100000000003"
+7) "Ethernet12"
+8) "0x100000000004"
 ```
 
----
+Example 2:
+```
+redis-cli -n 2 HGET "COUNTERS_PORT_NAME_MAP" "Ethernet0"
+```
+Output
+```
+"0x100000000001"
+```
+
+### 4.8.2 COUNTERS
+This table stores counters indexed by OID.
+
+Example
+```
+redis-cli -n 2 HGETALL "COUNTERS:oid:0x100000000001"
+```
+Output
+```
+1) "SAI_PORT_STAT_IF_IN_OCTETS"
+2) "9834759384"
+3) "SAI_PORT_STAT_IF_OUT_OCTETS"
+4) "13847598347"
+5) "SAI_PORT_STAT_IF_IN_UCAST_PKTS"
+6) "43827592"
+7) "SAI_PORT_STAT_IF_OUT_UCAST_PKTS"
+8) "42839485"
+9) "SAI_PORT_STAT_IF_IN_ERRORS"
+10) "0"
+11) "SAI_PORT_STAT_IF_OUT_ERRORS"
+12) "0"
+```
 
 ## 4.9 Summary
 

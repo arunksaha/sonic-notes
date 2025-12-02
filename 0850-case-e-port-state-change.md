@@ -1,12 +1,5 @@
 # 12. Use Case E — Port State Change (Bottom → Up)
 
-This section provides the complete, long-form version of Section 12 exactly as 
-we finalized earlier: ASIC link state, SAI port notifications, syncd → 
-portsyncd → APPL_DB → orchagent flow, Linux kernel netlink interaction, Redis 
-STATE_DB updates, and final propagation to CLI and telemetry.
-
----
-
 # 12.1 Overview
 
 Port state changes (up/down) originate in **ASIC hardware** and propagate 
@@ -28,7 +21,6 @@ A port state change can be triggered by:
 - LOS (Loss of Signal)  
 - Admin down / up  
 
----
 
 # 12.2 Step 1 — ASIC Detects Link Event
 
@@ -44,7 +36,6 @@ Events detected:
 
 ASIC then generates a **SAI_PORT_STATE_CHANGE** event.
 
----
 
 # 12.3 Step 2 — SAI → syncd Port Notification
 
@@ -64,7 +55,6 @@ void on_port_state_change(
 syncd receives these events and places them into a notification queue for 
 `portsyncd`.
 
----
 
 # 12.4 Step 3 — syncd → portsyncd Event Transfer
 
@@ -78,7 +68,6 @@ port_id=oid:0x10000000001
 state=SAI_PORT_OPER_STATUS_DOWN
 ```
 
----
 
 # 12.5 Step 4 — portsyncd Writes to Redis
 
@@ -127,7 +116,6 @@ orchagent monitors STATE_DB and, upon detecting a port-down:
   - FDB entries learned on that port  
   - VLAN membership operational state  
 
----
 
 # 12.7 Step 6 — Linux Kernel Netlink Interactions
 
@@ -151,7 +139,6 @@ The kernel oper state follows:
 - ASIC oper state (hardware)  
 - SAI notifications → syncd → portsyncd → netlink  
 
----
 
 # 12.8 Step 7 — “show interfaces status” Output
 
@@ -168,7 +155,6 @@ $ show interfaces status Ethernet0
 Ethernet0  down  100G  N/A  N/A
 ```
 
----
 
 # 12.9 Example End-to-End Event Flow
 

@@ -1,7 +1,6 @@
-# 15. Appendix B — Redis Primer for SONiC Developers
+# 15. Appendix B — Redis Primer for SONiC
 
-This appendix delivers the *full, detailed version* of the Redis deep‑dive we finalized,
-focusing strictly on:
+This appendix is a quick overview of Redis for the SONiC community.
 
 1. **Basic Redis fundamentals** (relevant commands, data types, and concepts), and  
 2. **Exactly how Redis is used in SONiC internally**, including DB layout, table
@@ -167,7 +166,6 @@ FDB_TABLE|Vlan20|00:11:22:33:44:55
 - Avoids nested JSON overhead  
 - Matches Yang‑like hierarchical modeling  
 
----
 
 ## 15.4.1 Schema Example — VLAN Table
 
@@ -204,7 +202,6 @@ FDB_TABLE:Vlan20:00:11:22:33:44:55
 
 SONiC provides a very consistent read/write pattern across DBs:
 
----
 
 ## 15.5.1 CONFIG_DB → *mgrd → Linux + APPL_DB
 
@@ -219,7 +216,6 @@ config vlan add 10
 3. Daemon updates Linux (bridge, VLAN interface)  
 4. Daemon writes into **APPL_DB** (desired state)  
 
----
 
 ## 15.5.2 APPL_DB → orchagent → ASIC_DB → syncd → ASIC
 
@@ -229,7 +225,6 @@ Orchagent:
 - Writes corresponding entries to ASIC_DB  
 - syncd programs ASIC via SAI  
 
----
 
 ## 15.5.3 Hardware → syncd → *syncd → APPL_DB → orchagent
 
@@ -240,14 +235,13 @@ For MAC learning / aging / port link‑state:
 - fdbsyncd or portsyncd writes APPL_DB / STATE_DB  
 - orchagent updates ASIC programming  
 
----
 
 # 15.6 Redis Notification Model in SONiC
 
 SONiC **does not use raw Redis pub/sub**.  
 It uses a more reliable mechanism provided by *libswsscommon*.
 
-Key abstractions:
+The key abstractions are as follows.
 
 ---
 

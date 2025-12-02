@@ -1,17 +1,9 @@
 # 11. Use Case D — Counters Flow: Bottom → Up
 
-This section provides the *complete* expanded version of Section 11 exactly as
-developed earlier: from ASIC hardware counters → SAI API → syncd flex counters
-→ COUNTERS_DB → CLI/telemetry export, including statistic IDs, object ID
-vectors, maps, counter deltas, sonic-clear behavior, and integration with
-Prometheus/SNMP.
-
----
-
 # 11.1 Overview
 
 SONiC uses a **flexible, scalable counter polling framework** that runs inside
-`syncd` and retrieves statistics from the ASIC at periodic intervals. These
+`syncd` container and retrieves statistics from the ASIC at periodic intervals. These
 counters are then stored in Redis (**COUNTERS_DB**) and consumed by:
 
 - `show` CLI commands  
@@ -58,22 +50,31 @@ SAI_VLAN_STAT_IN_NON_UCAST_PKTS
 
 Statistic IDs describe the *type* of counter, not the value.
 
-## 11.2.3 Flex Counter Architecture (syncd)
+# 11.2.3 Flex Counter Vectors
 
-syncd maintains:
+Flex Counters Vectors allow bulk retrieval of many counters with a single SAI call.
 
-- A list of **object IDs** to poll  
-- A list of **statistic IDs** per object  
-- A polling timer (default 1s)
+Typically, there is one batched API call per object type, for example for port:
+```
+sai_object_api->get_object_stats(
+    object_oid_array,
+    number_of_oids,
+    stat_id_array,
+    number_of_stats,
+    out_value_matrix
+)
+```
 
-On each interval:
+For each object type, there is a single call like the following
+```
+call sai_object_api(object_id_vector, stat_id_vector)
+```
+This single call produces a 2D matrix.
+```
+result[object_index][stat_index] = counter value
+```
 
-1. syncd loops through all object IDs  
-2. Calls relevant `get_*_stats()` functions  
-3. Stores results in COUNTERS_DB  
-4. Maintains meta-data such as last poll time and deltas  
-
----
+This approach drastically reduces the number of SAI calls.
 
 # 11.3 Object ID Maps
 
@@ -210,37 +211,8 @@ COUNTERS:queue:oid:0x150000000001
 
 ---
 
-# 11.7 Flex Counter Vectors (Important Concept)
 
-Every counter poll uses **two vectors**:
-
-1. **Object ID vector**  
-   Example for ports:
-   ```
-   [oid:0x10000000001, oid:0x10000000002, ...]
-   ```
-
-2. **Statistic ID vector**
-   ```
-   [SAI_PORT_STAT_IF_IN_OCTETS, SAI_PORT_STAT_IF_OUT_OCTETS, ...]
-   ```
-
-syncd performs a nested-loop:
-
-```
-for each object_id:
-    call get_stats(object_id, stat_ids[])
-```
-
-This design is:
-
-- Flexible  
-- Vendor-neutral  
-- Efficient for batch programming  
-
----
-
-# 11.8 Counter Delta Mechanics
+# 11.7 Counter Delta Mechanics
 
 SONiC CLI tools often display **deltas** since last read.
 
@@ -253,7 +225,7 @@ CLI computes deltas by storing last retrieved values.
 
 ---
 
-# 11.9 sonic-clear Details
+# 11.8 sonic-clear Details
 
 When running:
 
@@ -274,11 +246,10 @@ Why?
 - Some ASICs cannot reset counters per-port  
 - Delta-baseline model is robust and portable
 
----
 
-# 11.10 Export to Telemetry & Monitoring
+# 11.9 Export to Telemetry & Monitoring
 
-## 11.10.1 SNMP
+## 11.9.1 SNMP
 
 SNMP agent retrieves:
 
@@ -292,7 +263,7 @@ Mappings use:
 - Port and queue name maps  
 - Standard MIB OIDs  
 
-## 11.10.2 Prometheus
+## 11.9.2 Prometheus
 
 Prometheus exporter reads COUNTERS_DB and outputs metrics like:
 
@@ -300,7 +271,7 @@ Prometheus exporter reads COUNTERS_DB and outputs metrics like:
 sonic_port_in_octets{port="Ethernet0"} 12345678
 ```
 
-## 11.10.3 Streaming Telemetry
+## 11.9.3 Streaming Telemetry
 
 GPB/JSON/gnmi streams include:
 
@@ -309,9 +280,8 @@ GPB/JSON/gnmi streams include:
 - PFC counters
 - VLAN stats
 
----
 
-# 11.11 End-to-End Data Flow
+# 11.10 End-to-End Data Flow
 
 ```
 ASIC hardware counters
@@ -325,9 +295,8 @@ CLI / SNMP / Telemetry exporters
 Monitoring dashboards
 ```
 
----
 
-# 11.12 Summary
+# 11.11 Summary
 
 - ASIC provides raw counters via SAI.  
 - syncd polls counters periodically using flex counter vectors.  

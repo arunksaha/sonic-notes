@@ -2,11 +2,11 @@
 
 ## 10.1 Hardware MAC Learning (ASIC Layer)
 
-ASICs implement hardware-based MAC learning for performance. When a frame arrives, the ASIC extracts the SMAC, checks if it exists in the FDB, and either refreshes its aging timer or creates a new entry. Hardware learning supports millions of frames per second.
+ASICs implement hardware-based MAC learning for performance. When a frame arrives, the ASIC extracts the SMAC, checks if it exists in the FDB, and either (1) creates a new entry, or (2) refreshes its aging timer. Hardware learning supports millions of frames per second.
 
 ## 10.2 SAI FDB Events
 
-ASICs emit SAI events such as LEARNED, AGED, and MOVED. syncd receives these via vendor callbacks and queues them for fdbsyncd.
+ASICs emit SAI events such as LEARNED, AGED, and MOVED. `syncd` receives these via vendor callbacks and queues them for `fdbsyncd`.
 
 ## 10.3 Event Throttling & High-Rate Learning
 
@@ -18,7 +18,7 @@ Redis stores only control-plane-relevant MACs. ASIC FDB sizes range from 32K to 
 
 ## 10.5 fdbsyncd Behavior
 
-fdbsyncd receives events from syncd and publishes entries into APPL_DB.FDB_TABLE, such as:
+`fdbsyncd` (in `swss` container) receives events from `syncd` and publishes entries into APPL_DB.FDB_TABLE, such as:
 ```
 FDB_TABLE:Vlan20:00:11:22:33:44:55
 {
