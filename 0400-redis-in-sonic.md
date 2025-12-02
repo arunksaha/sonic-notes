@@ -86,7 +86,7 @@ Sample output:
 Explanation:
 
 - The command reads a single hash entry.
-- The output appear as alternating list entries (key, value).
+- The output appears as alternating list entries (key, value).
 - Human-readable formatting can be done with scripts or tooling.
 
 Please refer to the Appendix for additional details on Redis.

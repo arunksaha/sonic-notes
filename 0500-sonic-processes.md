@@ -13,17 +13,17 @@ downward through the system.
 
 ## 5.1 Management Plane Processes (mgmt-framework, config-engine)
 
-These processes implement user-facing interfaces:
+The management plane processes implement user-facing interfaces:
 
 - CLI (`config ...`)
 - REST/RESTCONF
 - gNMI
 
-They
+These processes 
 
-- Receive configuration from the user.
-- Validate and normalize inputs.
-- Write user intent into **CONFIG_DB**.
+- Receive configuration from the user,
+- Validate and normalize inputs,
+- Write user intent into **CONFIG_DB**, and 
 - Provide configuration to the users
 
 #### mgmt-framework

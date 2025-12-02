@@ -246,11 +246,10 @@ Why?
 - Some ASICs cannot reset counters per-port  
 - Delta-baseline model is robust and portable
 
----
 
-# 11.10 Export to Telemetry & Monitoring
+# 11.9 Export to Telemetry & Monitoring
 
-## 11.10.1 SNMP
+## 11.9.1 SNMP
 
 SNMP agent retrieves:
 
@@ -264,7 +263,7 @@ Mappings use:
 - Port and queue name maps  
 - Standard MIB OIDs  
 
-## 11.10.2 Prometheus
+## 11.9.2 Prometheus
 
 Prometheus exporter reads COUNTERS_DB and outputs metrics like:
 
@@ -272,7 +271,7 @@ Prometheus exporter reads COUNTERS_DB and outputs metrics like:
 sonic_port_in_octets{port="Ethernet0"} 12345678
 ```
 
-## 11.10.3 Streaming Telemetry
+## 11.9.3 Streaming Telemetry
 
 GPB/JSON/gnmi streams include:
 
@@ -281,9 +280,8 @@ GPB/JSON/gnmi streams include:
 - PFC counters
 - VLAN stats
 
----
 
-# 11.11 End-to-End Data Flow
+# 11.10 End-to-End Data Flow
 
 ```
 ASIC hardware counters
@@ -297,9 +295,8 @@ CLI / SNMP / Telemetry exporters
 Monitoring dashboards
 ```
 
----
 
-# 11.12 Summary
+# 11.11 Summary
 
 - ASIC provides raw counters via SAI.  
 - syncd polls counters periodically using flex counter vectors.  

@@ -13,7 +13,7 @@ This repository contains a structured, reader‑friendly collection of notes exp
 - [Assumptions](./0200-assumptions.md)
 
 ### Architecture
-- [Architecture Coverview](./0300-architecture-overview.md)
+- [Architecture overview](./0300-architecture-overview.md)
 - [Redis in SONiC](./0400-redis-in-sonic.md)
 - [SONiC containers and processes](./0500-sonic-processes.md)
 - [Linux interactions](./0600-linux-interactions.md)

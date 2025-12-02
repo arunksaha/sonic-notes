@@ -1,6 +1,6 @@
-# 15. Appendix B — Redis Primer for SONiC Developers
+# 15. Appendix B — Redis Primer for SONiC
 
-This appendix delivers a *detailed version* of the Redis.
+This appendix is a quick overview of Redis for the SONiC community.
 
 1. **Basic Redis fundamentals** (relevant commands, data types, and concepts), and  
 2. **Exactly how Redis is used in SONiC internally**, including DB layout, table

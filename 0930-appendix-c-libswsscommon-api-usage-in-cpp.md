@@ -1,16 +1,7 @@
 # 16. Appendix C — libswsscommon API Usage Guide (C++)
 
 This appendix provides a summary of the
-**libswsscommon API usage guide**. It covers:
-
-- DBConnector (low-level DB access)
-- Table (direct read/write)
-- ProducerStateTable (write with notification)
-- ConsumerStateTable (event-driven reads)
-- Select/Selectable (multi-table event loop)
-- Typical SONiC patterns in orchestration daemons
-- Multi-table subscription examples
-- Best practices for writing new daemons
+**libswsscommon API usage guide**.
 
 
 # 16.1 Overview of libswsscommon
