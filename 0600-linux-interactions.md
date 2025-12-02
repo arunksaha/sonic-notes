@@ -5,7 +5,6 @@ notifications, and underlying network primitives. This section summarizes how
 SONiC processes interact with Linux via **netlink**, **bridge**, **iproute2**,
 and kernel-maintained data structures.
 
----
 
 ## 6.1 Linux as the Operational State Source
 
@@ -19,10 +18,9 @@ Linux maintains authoritative operational state for:
 - Interface MTU, speed, duplex
 - Bonding (LAG) behavior
 
-Manager daemons (*mgrd) write configuration to Linux, and syncd-side daemons
+Manager daemons (*mgrd) write configuration to Linux, and syncd-side helpers
 listen for resulting operational events.
 
----
 
 ## 6.2 Netlink Overview
 
@@ -55,7 +53,7 @@ Please refer to the Appendix for a primer on Linux Netlink.
 
 ## 6.3 Manager Daemons Writing to Linux
 
-Examples of commands executed by *mgrd:
+The following are CLI equivalents of commands executed by `*mgrd` daemons.
 
 ### Bring up a port:
 ```
@@ -67,6 +65,7 @@ ip link set dev Ethernet0 up
 ip link add name Vlan10 type bridge vlan_filtering 1
 ip link set Vlan10 up
 ```
+`vlan_filtering 1` means enable VLAN-based bridging.
 
 ### Add VLAN membership:
 ```
@@ -78,53 +77,19 @@ bridge vlan add dev Ethernet0 vid 10 pvid untagged
 ip address add 10.1.1.1/24 dev Vlan10
 ```
 
-These operations trigger kernel events consumed by syncd-side daemons.
+These operations trigger kernel events consumed by syncd-side helpers.
 
----
 
-## 6.4 syncd-Side Daemons Consuming Netlink
+## 6.4 syncd-side helpers Consuming Netlink
 
-### portsyncd
-Consumes:
-```
-RTM_NEWLINK
-```
-Writes:
-```
-STATE_DB.PORT_TABLE
-```
+| **Linux Message / Event Type**                                                                                                                                         | **Process(es) Handling It** | **Comments (Linux-Focused Only)**                                                                                                                                                     |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **RTM_NEWLINK / RTM_DELLINK**<br>(interface creation/removal, link up/down, operstate changes, carrier changes, ethtool-driven speed/FEC changes surfaced via netlink) | **portsyncd**               | Subscribes to Linux **netlink** messages for interface/link state. Does **not** write anything to Linux. Purely an observer of `netlink` `RTM_NEWLINK/DELLINK` events.                |
+| **RTM_NEWADDR / RTM_DELADDR**<br>(IP address added/removed on interfaces)                                                                                              | **intfsyncd**               | Subscribes to Linux **netlink** address messages. Detects IP address additions/removals (`RTM_NEWADDR`, `RTM_DELADDR`). Performs **no writes** to Linux IP stack.                     |
+| **ARP / NDP Neighbor Table Updates**<br>(kernel learns neighbor MAC for an IP, or neighbor entry expires)                                                              | **neighsyncd**              | Monitors Linux **neighbor (ARP/NDP)** table via `netlink` neighbor events and periodic inspection. Does **not** modify ARP/NDP entries. Purely observes kernel neighbor changes.      |
+| **FPM Route Messages from FRR Zebra**<br>(RTM_NEWROUTE / RTM_DELROUTE over FPM socket)                                                                                 | **fpmsyncd**                | Does **not** subscribe to kernel netlink. Instead reads routing updates from **FRR Zebra's FPM channel**. Does not modify Linux routing tables. Only reads Zebra route notifications. |
+| **(Optional / Platform-specific) ethtool netlink notifications**<br>(changes to speed, FEC, autoneg)                                                                   | **portsyncd**               | Some platforms expose ethtool data via netlink. portsyncd observes these events but never writes them back.                                                                           |
 
-### intfsyncd
-Consumes:
-```
-RTM_NEWADDR
-```
-Writes:
-```
-STATE_DB.INTERFACE_TABLE
-```
-
-### neighsyncd
-Consumes:
-```
-RTM_NEWNEIGH / RTM_DELNEIGH
-```
-Writes:
-```
-APPL_DB.NEIGH_TABLE
-```
-
-### fdbsyncd
-Consumes bridge FDB notifications via:
-```
-RTM_NEWNEIGH (NUD_NOARP, master bridge)
-```
-Writes:
-```
-APPL_DB.FDB_TABLE
-```
-
----
 
 ## 6.5 Linux Bridge and FDB
 

@@ -1,41 +1,43 @@
-# SONiC Notes — Table of Contents
+# SONiC Notes
 
-This repository contains a structured, reader‑friendly collection of notes exploring SONiC architecture, Redis interactions, Linux integration, SAI, and practical operational case studies.  
-These documents were created as self‑notes, now shared publicly in case they help others.  
-**Work in Progress — content may evolve.**
+SONiC (Software for Open Networking in the Cloud) is an open-source
+container-based network operating system (NOS). It is designed for efficient
+cloud networking use cases, emphasizing simplicity and management at scale.
+
+This repository contains a structured, reader‑friendly collection of notes exploring SONiC architecture, Redis interactions, Linux integration, SAI, and five important flows.
+
+## Table of Contents
+
+### Introduction
+- [Introduction](./0100-introduction.md)
+- [Assumptions](./0200-assumptions.md)
+
+### Architecture
+- [Architecture Coverview](./0300-architecture-overview.md)
+- [Redis in SONiC](./0400-redis-in-sonic.md)
+- [SONiC containers and processes](./0500-sonic-processes.md)
+- [Linux interactions](./0600-linux-interactions.md)
+- [SONiC data flow](./0700-sonic-data-flow.md)
+
+### Major flows
+- [Port VLAN configuration](./0810-case-a-port-vlan-config.md)
+- [BGP route addition](./0820-case-b-bgp-route-addition.md)
+- [MAC learning](./0830-case-c-mac-learning.md)
+- [Counters](./0840-case-d-counters.md)
+- [Port state change](./0850-case-e-port-state-change.md)
+- [Troubleshooting](./0870-troubleshooting.md)
+
+### Appendices
+- [Linux netlink primer](./0910-appendix-a-linux-netlink-primer.md)
+- [Redis primer](./0920-appendix-b-redis-primer.md)
+- [libswsscommon API usage in C++](./0930-appendix-c-libswsscommon-api-usage-in-cpp.md)
+- [SAI primer](./0940-appendix-d-sai-primer.md)
 
 ---
 
-## 📘 Table of Contents
+## Contributing
 
-### 0. Introduction & Fundamentals
-- [0100‑introduction.md](./0100-introduction.md)
-- [0200‑assumptions.md](./0200-assumptions.md)
-
-### 1. Architecture & Core Concepts
-- [0300‑architecture‑overview.md](./0300-architecture-overview.md)
-- [0400‑redis‑in‑sonic.md](./0400-redis-in-sonic.md)
-- [0500‑sonic‑processes.md](./0500-sonic-processes.md)
-- [0600‑linux‑interactions.md](./0600-linux-interactions.md)
-- [0700‑sonic‑data‑flow.md](./0700-sonic-data-flow.md)
-
-### 2. Operational Case Studies
-- [0810‑case‑a‑port‑vlan‑config.md](./0810-case-a-port-vlan-config.md)
-- [0820‑case‑b‑bgp‑route‑addition.md](./0820-case-b-bgp-route-addition.md)
-- [0830‑case‑c‑mac‑learning.md](./0830-case-c-mac-learning.md)
-- [0840‑case‑d‑counters.md](./0840-case-d-counters.md)
-- [0850‑case‑e‑port‑state‑change.md](./0850-case-e-port-state-change.md)
-- [0870‑troubleshooting.md](./0870-troubleshooting.md)
-
-### 3. Appendices & Primers
-- [0910‑appendix‑a‑linux‑netlink‑primer.md](./0910-appendix-a-linux-netlink-primer.md)
-- [0920‑appendix‑b‑redis‑primer.md](./0920-appendix-b-redis-primer.md)
-- [0930‑appendix‑c‑libswsscommon‑api‑usage‑in‑cpp.md](./0930-appendix-c-libswsscommon-api-usage-in-cpp.md)
-- [0940‑appendix‑d‑sai‑primer.md](./0940-appendix-d-sai-primer.md)
-
----
-
-## 🧩 Contributing
+Contributions are very welcome.
 
 If you would like to contribute:
 
@@ -46,10 +48,9 @@ If you would like to contribute:
 
 ---
 
-## ✨ Meta Notes
+## Meta Notes
 
-These documents started as **personal study notes** created while learning and exploring SONiC internals.  
-They are shared publicly so that anyone else who finds them useful can benefit.
+These documents started as **personal study notes** created while learning and exploring SONiC internals.  They are shared publicly so that anyone else who finds them useful can benefit.
 
 If a section looks unfinished or sparse, it is likely because the content is still evolving.  
 **This entire repository is a living document and a work in progress.**

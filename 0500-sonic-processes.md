@@ -10,7 +10,6 @@ This section groups processes by container and describes their roles, the
 tables they interact with, and how they drive configuration or state upward or
 downward through the system.
 
----
 
 ## 5.1 Management Plane Processes (mgmt-framework, config-engine)
 
@@ -20,20 +19,50 @@ These processes implement user-facing interfaces:
 - REST/RESTCONF
 - gNMI
 
-### Responsibilities
+They
 
 - Receive configuration from the user.
 - Validate and normalize inputs.
 - Write user intent into **CONFIG_DB**.
+- Provide configuration to the users
 
-### Redis Interactions
+#### mgmt-framework
 
-| Component          | Reads From | Writes To     |
-|-------------------|------------|---------------|
-| mgmt-framework    | CONFIG_DB  | CONFIG_DB     |
-| config-engine     | CONFIG_DB  | CONFIG_DB     |
+This is the northbound management plane API in SONiC. It implements:
+ - RESTCONF API
+ - gNMI API
+ - YANG-modeled configuration retrieval + updates
+ - “show” commands via REST
 
----
+`mgmt-framework` reads from `CONFIG_DB` when a user performs:
+
+```
+GET /restconf/data/sonic-vlan:sonic-vlan/VLAN_TABLE
+gnmi-cli get /openconfig-interfaces:interfaces
+show running-configuration
+get-config over gNMI
+```
+
+#### config-engine
+This component runs during:
+ - Boot
+ - config reload
+ - config save
+ - YANG-based template expansions
+
+`config-engine` reads from `CONFIG_DB` to:
+ - Build the running config or startup config JSON
+ - Validate YANG constraints
+ - Regenerate portions of the DB during reload
+ - Apply templates for interfaces, VLANs, BGP, ACLs, etc.
+
+### Summary
+
+| Component          | Reads From             | Write To                        | Purpose                   |
+| ------------------ | ---------------------- | ------------------------------- | ------------------------- |
+| **mgmt-framework** | CONFIG_DB              | CONFIG_DB (via REST/gNMI edits) | External API for config   |
+| **config-engine**  | CONFIG_DB, YANG Models | CONFIG_DB                       | Build/apply configuration |
+
 
 ## 5.2 Control Plane Processes (bgp container — FRR)
 
@@ -61,75 +90,138 @@ bgpd → zebra → fpmsyncd → APPL_DB → orchagent
 - zebra sends routes using the **FPM (Forwarding Plane Manager)** socket.
 - `fpmsyncd` listens on the FPM socket and writes routes into APPL_DB.
 
----
 
-## 5.3 Manager Daemons (*mgrd group)
+## 5.3 swss container (*mgrd, *syncd processes)
 
-Located in the `swss` container:
+SONiC’s architecture is built on a powerful separation of configuration intent,
+operational state, and hardware programming. In the center of this
+architecture sit two families of daemons:
+  - `*mgrd` daemons
+  - `*syncd` helper processes
 
-- `vlanmgrd`
-- `portmgrd`
-- `intfmgrd`
-- `nbrmgrd` (older versions)
+### 5.3.1 *mgrd daemons - Translators of Configuration Intent
 
-### Responsibilities
+The purpose of the *mgrd daemons is simple but essential:
 
-- Watch CONFIG_DB for configuration changes.
-- Apply those changes to Linux kernel objects using netlink.
-- Reflect Linux operational results into STATE_DB.
+> Take administrative intent from CONFIG_DB → apply it to Linux → express it for hardware via APPL_DB.
 
-### Redis Interactions
+These daemons respond exclusively to configuration changes. If the admin
+changes the running configuration—whether through CLI, REST/gNMI, or
+config reload—the update first reaches CONFIG_DB. The *mgrd daemons wake up
+and translate that high-level intent into:
+ - Linux network device creation
+ - IP address assignments
+ - VLAN and bridging configuration
+ - VRF creation
+ - Buffer profile computation
+ - Static neighbor insertion
 
-| Manager Daemon | Reads From  | Writes To   |
-|----------------|-------------|-------------|
-| vlanmgrd       | CONFIG_DB   | STATE_DB    |
-| portmgrd       | CONFIG_DB   | STATE_DB    |
-| intfmgrd       | CONFIG_DB   | STATE_DB    |
+They also write APPL_DB entries that orchagent consumes to program SAI
+objects into hardware.
 
----
+### 5.3.2 *syncd helper processes - Translators of Operational State
 
-## 5.4 syncd-Side Daemons (*syncd group)
+These processes sit on the opposite side of the architecture:
 
-These daemons run in the `swss` container and receive Linux kernel events:
+> Take Linux operational/kernel/network/FPM state → publish it into APPL_DB → trigger hardware updates.
 
-- `portsyncd`  
-- `fdbsyncd`  
-- `neighsyncd`  
-- `intfsyncd`  
+*syncd helpers listen to:
 
-### Responsibilities
+ - Netlink (interfaces, neighbor updates)
+ - Kernel events
+ - FRR Zebra’s FPM updates
+ - ARP/NDP entries
 
-- Receive link, neighbor, IP, and FDB events via netlink.
-- Publish these operational updates to Redis.
+They translate these physical events into APPL_DB entries that orchagent must
+react to.
 
-### Typical Behavior
+### 5.3.3 APPL_DB isolation between *mgrd and *syncd
 
-| Process     | Event Source | Writes To     |
-|-------------|--------------|----------------|
-| portsyncd   | RTM_NEWLINK  | STATE_DB       |
-| neighsyncd  | RTM_NEWNEIGH | APPL_DB        |
-| fdbsyncd    | FDB events   | APPL_DB        |
-| intfsyncd   | RTM_NEWADDR  | STATE_DB       |
+Both *mgrd and *syncd write to APPL_DB, but they write different fields for very different purposes.
 
----
+| Category                 | Meaning                          | Written By |
+| ------------------------ | -------------------------------- | ---------- |
+| **Configuration fields** | What the admin wants             | *mgrd      |
+| **Operational fields**   | What the hardware/kernel reports | *syncd     |
 
-## 5.5 orchagent (Core Orchestration Engine)
+For example, in APPL_DB:PORT_TABLE:
+
+ - Admin MTU / speed / FEC → portmgrd
+ - Oper-up/down status → portsyncd
+
+These sets of fields are non-overlapping, ensuring they never conflict.
+
+### 5.3.4 Detailed breakdown of *mgrd daemons
+
+vlanmgrd
+
+ - Reads: CONFIG_DB:{VLAN_TABLE, VLAN_MEMBER_TABLE}
+ - Writes: Linux bridge (via ip link, bridge vlan), APPL_DB VLAN tables
+ - Purpose: Create VLANs and VLAN members in Linux, notify orchagent
+
+portmgrd
+
+ - Reads: CONFIG_DB:PORT_TABLE
+ - Writes: Linux netdev attributes (MTU, speed, admin state), APPL_DB config fields
+ - Purpose: Apply physical port configuration to Linux and orchagent
+
+intfmgrd
+
+ - Reads: Interface tables from CONFIG_DB
+ - Writes: Linux IP address assignments, APPL_DB L3 interface tables
+ - Purpose: Configure RIFs (router interfaces), VRF associations, IPs
+
+neighmgrd
+
+ - Reads: CONFIG_DB static neighbor entries
+ - Writes: Linux ARP/NDP table
+ - Purpose: Install static neighbors
+
+vrfmgrd
+
+ - Reads: CONFIG_DB VRF tables
+ - Writes: Linux VRF devices, APPL_DB VRF_TABLE
+ - Purpose: Create VRFs and notify orchagent
+
+### 5.3.5 Detailed breakdown of *syncd helpers
+
+portsyncd
+
+ - Reads: Linux netlink (RTM_NEWLINK/DELLINK)
+ - Writes: APPL_DB:PORT_TABLE (oper state), STATE_DB:PORT_TABLE
+ - Purpose: Report physical link state to orchagent
+
+intfsyncd
+
+ - Reads: Linux netlink IP address updates
+ - Writes: APPL_DB:INTERFACE_TABLE
+ - Purpose: Notify orchagent when kernel gains/loses IPs
+
+neighsyncd
+
+ - Reads: Kernel ARP/NDP cache
+ - Writes: APPL_DB:NEIGH_TABLE
+ - Purpose: Publish dynamic neighbor events (ARP/NDP)
+
+fpmsyncd
+
+ - Reads: FRR Zebra via FPM (route updates)
+ - Writes: APPL_DB:ROUTE_TABLE
+ - Purpose: Reflect best routes from Zebra → orchagent for ASIC programming
+
+
+## 5.3.6 orchagent (Core Orchestration Engine)
 
 Runs in the `swss` container.
-
-### Responsibilities
 
 - Reads CONFIG_DB, STATE_DB, and APPL_DB.
 - Determines required ASIC state.
 - Writes SAI operations to ASIC_DB.
 
-### Redis Interactions
-
 | Orchagent | Reads From              | Writes To |
 |-----------|--------------------------|-----------|
 | orchagent | CONFIG_DB, STATE_DB, APPL_DB | ASIC_DB |
 
----
 
 ## 5.6 syncd Container (SAI Execution Engine)
 

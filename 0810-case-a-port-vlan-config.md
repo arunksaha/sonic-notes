@@ -1,10 +1,9 @@
-# 8. Use Case A — Port VLAN Configuration (Full Flow)
+# 8. Use Case A — Port VLAN Configuration
 
 This section traces a complete VLAN configuration workflow from the user
 command down to the ASIC. It demonstrates how SONiC translates user intent
 into Linux constructs, Redis state, SAI objects, and finally ASIC programming.
 
----
 
 ## 8.1 User CLI Input
 
@@ -24,7 +23,7 @@ These correspond to:
 
 ## 8.2 CONFIG_DB Updates (User Intent)
 
-### 1. VLAN entry
+### 1. VLAN table entry
 ```
 VLAN|Vlan10
 {
@@ -33,7 +32,7 @@ VLAN|Vlan10
 }
 ```
 
-### 2. VLAN_MEMBER entry
+### 2. VLAN_MEMBER table entry
 ```
 VLAN_MEMBER|Vlan10|Ethernet0
 {
@@ -46,7 +45,7 @@ VLAN_MEMBER|Vlan10|Ethernet0
 
 ---
 
-## 8.3 vlanmgrd Applies Configuration to Linux
+## 8.3 vlanmgrd applies configuration to Linux
 
 ### 1. Create Linux bridge for VLAN 10
 
@@ -70,7 +69,7 @@ bridge vlan add dev Ethernet0 vid 10 pvid untagged
 Meaning:
 
 - `vid 10` → VLAN ID  
-- `pvid` → default VLAN for untagged ingress  
+- `pvid` → default VLAN applied to untagged ingress frames
 - `untagged` → egress frames leave without 802.1Q tag
 
 ### Linux creates/updates:
@@ -79,7 +78,6 @@ Meaning:
 - VLAN filtering rules  
 - Default ingress/egress tagging  
 
----
 
 ## 8.4 Linux Emits Netlink Events
 
@@ -97,9 +95,8 @@ Events include:
 
 These events are consumed by syncd‑side daemons.
 
----
 
-## 8.5 syncd‑Side Daemons Update Redis
+## 8.5 syncd‑side helper daemons update Redis
 
 ### portsyncd  
 Writes operational port state into:
@@ -162,11 +159,10 @@ ASIC_STATE:SAI_OBJECT_TYPE_VLAN_MEMBER:oid:0x2a0000000012
 
 orchagent writes these to **ASIC_DB**.
 
----
 
-## 8.7 syncd Programs the ASIC
+## 8.7 syncd programs the ASIC
 
-syncd daemon:
+The syncd daemon in syncd container:
 
 - Reads ASIC_DB entries  
 - Converts them to real SAI API calls  
@@ -175,7 +171,6 @@ syncd daemon:
 
 From this point, the port participates in VLAN 10 for switching/routing.
 
----
 
 ## 8.8 Summary Flow
 
