@@ -6,7 +6,7 @@ It is adopted widely across hyperscale cloud providers, AI clusters, and modern 
 
 At the heart of SONiC is a clean separation of concerns.
 
-SONiC organizes its data in multiple logical databases each with multiple logica tables.
+SONiC organizes its data in multiple logical databases each with multiple logical tables.
 The most important databases are the following.
 
 - **Configuration state** lives in Redis (`CONFIG_DB`)
@@ -15,7 +15,7 @@ The most important databases are the following.
 - **Actual ASIC state** is maintained in Redis (`ASIC_DB`)
 - **Hardware counters** are exposed through Redis (`COUNTERS_DB`)
 
-SONiC organizes its computation in multiple container where each container runs
+SONiC organizes its computation in multiple containers where each container runs
 one or more closely related daemon processes.
 
 - **Manager daemons** translate configuration → Linux

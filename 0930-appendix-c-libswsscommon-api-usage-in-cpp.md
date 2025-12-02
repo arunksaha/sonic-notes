@@ -1,6 +1,6 @@
 # 16. Appendix C — libswsscommon API Usage Guide (C++)
 
-This appendix provides the complete, expanded, deep-dive version of the
+This appendix provides a summary of the
 **libswsscommon API usage guide**. It covers:
 
 - DBConnector (low-level DB access)
@@ -12,7 +12,6 @@ This appendix provides the complete, expanded, deep-dive version of the
 - Multi-table subscription examples
 - Best practices for writing new daemons
 
----
 
 # 16.1 Overview of libswsscommon
 
@@ -32,7 +31,6 @@ The library is used by:
 - fdbsyncd  
 - Various platform daemons  
 
----
 
 # 16.2 DBConnector
 
@@ -94,7 +92,6 @@ portTable.set("Ethernet0", fvs);
 portTable.del("Ethernet0");
 ```
 
----
 
 # 16.4 ProducerStateTable — Write With Notification
 
@@ -125,7 +122,6 @@ ProducerStateTable ensures:
 - event is queued atomically
 - orchagent receives update in-order
 
----
 
 # 16.5 ConsumerStateTable — Event-Driven Reads
 
@@ -155,7 +151,7 @@ if (cst.pop(key, fvs))
 
 Select allows SONiC daemons to listen to multiple tables.
 
-### Full Multi-Table Example (as finalized earlier)
+### Multi-Table Example
 
 ```cpp
 DBConnector db("APPL_DB", 0);
@@ -203,7 +199,6 @@ This pattern guarantees:
 - fair scheduling  
 - deterministic in-table ordering  
 
----
 
 # 16.7 Common SONiC Patterns
 
@@ -225,7 +220,6 @@ Tables read via:
 - `Table.get()`
 - full table iteration via `getTableKeys()`
 
----
 
 # 16.8 Best Practices
 
@@ -236,7 +230,6 @@ Tables read via:
 - Keep FieldValuePairs minimal  
 - Always validate keys before writing  
 
----
 
 # 16.9 Summary
 

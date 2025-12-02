@@ -1,18 +1,5 @@
 # 13. Troubleshooting Tools & Techniques
 
-This section provides the complete, expanded version of Section 13 exactly as
-finalized earlier. It includes:  
-- Redis debugging  
-- Linux debugging  
-- SAI/syncd debugging  
-- orchagent tracing  
-- Log analysis  
-- Port/LAG/VLAN/FDB/route inspection tools  
-- How to look up logs for specific processes, objects, and time windows  
-- Common failure patterns and diagnostic checklists
-
----
-
 # 13.1 Overview
 
 Troubleshooting SONiC requires visibility into four layers:
@@ -27,7 +14,6 @@ Orchestration  ← orchagent, *mgrd daemons
 SONiC provides rich tools at each layer. This section organizes them
 systematically.
 
----
 
 # 13.2 Redis Debugging
 
@@ -59,7 +45,6 @@ Monitor live updates:
 redis-cli -n 0 MONITOR
 ```
 
----
 
 # 13.3 Linux Debugging Tools
 
@@ -91,7 +76,6 @@ bridge vlan show
 bridge fdb show
 ```
 
----
 
 # 13.4 syncd and SAI Troubleshooting
 
@@ -112,7 +96,6 @@ sudo less /var/log/swss/sairedis.rec
 
 Shows SAI create/set/remove operations.
 
----
 
 # 13.5 orchagent Debugging
 
@@ -143,7 +126,6 @@ Dump one object:
 redis-cli -n 1 HGETALL "ASIC_STATE:SAI_OBJECT_TYPE_ROUTE_ENTRY:{...}"
 ```
 
----
 
 # 13.6 Daemon-Specific Tools
 
@@ -172,7 +154,6 @@ For FDB issues:
 sudo tail -f /var/log/swss/fdbsyncd.log
 ```
 
----
 
 # 13.7 Inspecting VLAN / FDB / LAG State
 
@@ -203,7 +184,6 @@ show interfaces portchannel
 show lacp internal
 ```
 
----
 
 # 13.8 Queue, QoS, and PFC Debugging
 
@@ -215,7 +195,6 @@ show priority-group counters
 
 Inspect syslogs for PFC storm detection or headroom issues.
 
----
 
 # 13.9 How to Find Logs by Process / Object / Time Window
 
@@ -260,7 +239,6 @@ Or using journal:
 journalctl -u swss.service --since "14:00" --until "14:30"
 ```
 
----
 
 # 13.10 Common Failure Scenarios & Diagnostics
 
@@ -319,5 +297,4 @@ combination of:
 - Per-daemon logs  
 - CLI and telemetry  
 
-This completes Section 13 with all the deep-dive details.
 

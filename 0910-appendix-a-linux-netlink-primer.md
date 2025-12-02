@@ -1,20 +1,5 @@
 # 14. Appendix A — Linux Netlink Primer
 
-This appendix provides the complete deep-dive version developed earlier.  
-It covers:
-
-- Netlink fundamentals  
-- Multicast groups  
-- How SONiC processes subscribe  
-- How link/neighbor/VLAN/FDB messages appear  
-- Full C/C++ code example  
-- Event-loop structure  
-- Multi-group subscription  
-- Explanation of each system call  
-- Relationship to portsyncd, neighsyncd, and other daemons  
-
----
-
 # 14.1 What Is Netlink?
 
 Netlink is a Linux kernel IPC mechanism used for communication between:

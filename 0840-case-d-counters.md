@@ -50,7 +50,7 @@ SAI_VLAN_STAT_IN_NON_UCAST_PKTS
 
 Statistic IDs describe the *type* of counter, not the value.
 
-# 11.2.1 Flex Counter Vectors
+# 11.2.3 Flex Counter Vectors
 
 Flex Counters Vectors allow bulk retrieval of many counters with a single SAI call.
 
@@ -212,7 +212,7 @@ COUNTERS:queue:oid:0x150000000001
 ---
 
 
-# 11.8 Counter Delta Mechanics
+# 11.7 Counter Delta Mechanics
 
 SONiC CLI tools often display **deltas** since last read.
 
@@ -225,7 +225,7 @@ CLI computes deltas by storing last retrieved values.
 
 ---
 
-# 11.9 sonic-clear Details
+# 11.8 sonic-clear Details
 
 When running:
 
